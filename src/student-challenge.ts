@@ -64,7 +64,7 @@ export function mountSubliminalChallenge(panel: HTMLElement): { dispose(): void 
   return mountStudentWorkspace(section, {
     exercises,
     kind: 'Distinguish',
-    level: 'Intermediate',
+    level: 'Advanced',
     heading: 'Challenge',
     kicker: 'STUDENT-WRITTEN PYTHON',
     goal: 'Distinguish deterministic signing from a genuine randomized signer by measuring repeated outputs.',

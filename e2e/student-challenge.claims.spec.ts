@@ -43,7 +43,7 @@ test.describe('Python Challenge', () => {
     );
     await expect(page.locator('#challenge h2')).toHaveText('Challenge');
     await expect(page.locator('.challenge-kind')).toHaveText('Distinguish');
-    await expect(page.locator('.challenge-level')).toHaveText('Intermediate');
+    await expect(page.locator('.challenge-level')).toHaveText('Advanced');
     await expect(page.locator('#challenge')).toHaveAttribute('data-language', 'python');
     await expect(page.locator('#challenge')).toHaveAttribute('data-runner-release', '2026.12.10.1');
     await expect(page.locator('#challenge')).toHaveAttribute('data-pyodide-version', '314.0.8');
