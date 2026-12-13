@@ -4,7 +4,7 @@
 
 ## What It Is
 
-A browser-only ECDSA P-256/SHA-256 signature experiment. A signer can select among independently valid signatures for the same synthetic document and encode one additional agreed-upon bit in the low bit of the real ECDSA `r` value. Signatures are verified using both Noble Curves and native WebCrypto; keys and messages stay local.
+A browser-only ECDSA P-256/SHA-256 signature experiment. A signer can select among independently valid signatures for the same synthetic document and encode one additional agreed-upon bit in the low bit of the real ECDSA `r` value. Signatures are verified using both Noble Curves and native WebCrypto; keys and messages stay local. Its Challenge lets students write Python to distinguish RFC 6979 signing from genuine signatures made with fresh extra entropy.
 
 ## Exhibits
 
@@ -13,6 +13,7 @@ A browser-only ECDSA P-256/SHA-256 signature experiment. A signer can select amo
 3. **Discover the extra signal:** read the agreed bit back from signature bytes even though standard verification does not inspect it.
 4. **Deterministic comparison:** sign the identical message twice under RFC 6979 and compare byte-identical outputs, removing this particular choice channel.
 5. **Tamper:** alter the message and require ordinary verification to fail, without claiming that a mathematically valid signature is free of covert signals.
+6. **Challenge:** write `def adversary(oracle) -> int:` in Python, request at most two signatures on the exact public message and measure whether the program distinguishes deterministic from randomized signing.
 
 ## When to Use It
 
@@ -34,7 +35,7 @@ RFC 6979 (deterministic ECDSA); FIPS 186-5 (digital signatures). Related: [ECDSA
 
 ## How to Run Locally
 
-Install with `npm ci`, run `npm test`, `npm run build`, and `npm run test:a11y` before using `npm run dev`. Browser tests serve a freshly rebuilt production artifact. Do not skip the accessibility or correctness gate.
+Install with `npm ci`, run `npm test`, `npm run build`, and `npm run test:a11y` before using `npm run dev`. Browser tests serve a freshly rebuilt production artifact. The Challenge pins shared component release `2026.12.10.1`, package commit `b70969fc88ded0ca8c983a9d1874f720072fbbd8`, and Pyodide `314.0.8`; Pyodide is self-hosted and loaded only after Run. The dependency-free `python/` kit mirrors the fixture and experiment contract, and the panel downloads it as `subliminal-channels-python-kit.zip`. Do not skip the accessibility or correctness gate.
 
 ## Related Demos
 
@@ -42,9 +43,17 @@ RFC 6979 (deterministic ECDSA); FIPS 186-5 (digital signatures). Related: [ECDSA
 
 ## Build & Verify
 
-The suite includes the RFC 6979 P-256/SHA-256 `sample` known-answer vector (including the normalized low-s value), deterministic repeatability, independent WebCrypto verification, chosen-bit encoding, invalid bit rejection, strict 64-byte signature encoding and altered-message rejection. Changing the message, selected bit or synthetic key retires completed evidence, and a superseded signing operation cannot restore it. Playwright verifies the actual browser output and mobile accessibility.
+The suite includes the RFC 6979 P-256/SHA-256 `sample` known-answer vector (including the normalized low-s value), deterministic repeatability, independent WebCrypto verification, chosen-bit encoding, invalid bit rejection, strict 64-byte signature encoding and altered-message rejection. Challenge tests pin the cross-runtime signature fixture, Python-kit behavior, fail-closed oracle contract, result lifecycle, runtime recovery, sharing, source-condition mutations and the Further reading list. The accepted local gate is 19 Vitest checks, 4 native-Python checks, 6 maintenance controls, 13 production-browser checks and 21/21 killed Tier A source mutations. Changing the message, selected bit or synthetic key retires completed evidence, and a superseded signing operation cannot restore it. Playwright verifies the actual browser output and mobile accessibility.
+
+The initial HTML/direct-entry JavaScript/CSS transfer measures 56,953 raw / 21,523 gzip bytes at baseline and 156,329 / 49,928 after the shared panel, an increase of 99,376 raw / 28,405 gzip bytes. The worker runner plus self-hosted Pyodide remains deferred until the first Run and measures 13,437,836 raw / 6,308,422 gzip bytes. The Python-kit ZIP is a separate 12,216-byte download.
 
 CI runs Vitest and Playwright, checks the production build, and refuses deployment on failures. After the Pages publish step, a fresh HTTP GET must return `deployment.json` identifying the exact `GITHUB_SHA` and GitHub repository, and a second GET must return HTML containing the app mount. The hosted source SHA is **deployed build identity evidence**, not a cryptographic security proof. Full negative-claim and mutation-test compliance remains subject to independent review.
+
+## Primary Sources
+
+- **Exhibit 1 — channel question:** Gustavus J. Simmons, “The Prisoners’ Problem and the Subliminal Channel,” *Advances in Cryptology*, 1984, pp. 51–67 — [doi:10.1007/978-1-4684-4730-9_5](https://doi.org/10.1007/978-1-4684-4730-9_5). Gustavus J. Simmons, “A Secure Subliminal Channel (?),” *Advances in Cryptology — CRYPTO ’93*, 1994, pp. 33–41 — [doi:10.1007/3-540-39799-x_5](https://doi.org/10.1007/3-540-39799-x_5).
+- **Exhibits 2–3 — signer selection and ordinary verification:** Gustavus J. Simmons, “Subliminal Communication is Easy Using the DSA,” *Advances in Cryptology — EUROCRYPT ’93*, 1994, pp. 218–232 — [doi:10.1007/3-540-48285-7_18](https://doi.org/10.1007/3-540-48285-7_18). National Institute of Standards and Technology (US), *Digital Signature Standard (DSS)*, FIPS 186-5, 2023 — [doi:10.6028/NIST.FIPS.186-5](https://doi.org/10.6028/NIST.FIPS.186-5).
+- **Exhibit 4 and Challenge — deterministic comparison:** T. Pornin, “Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA),” RFC 6979, 2013 — [doi:10.17487/RFC6979](https://doi.org/10.17487/RFC6979).
 
 ---
 

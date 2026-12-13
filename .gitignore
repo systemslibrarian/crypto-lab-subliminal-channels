@@ -5,3 +5,5 @@ playwright-report/
 chat.md
 coverage/
 .env
+__pycache__/
+*.pyc

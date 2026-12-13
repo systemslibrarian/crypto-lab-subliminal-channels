@@ -32,3 +32,17 @@ test('real completed lesson state passes the accessibility gate at mobile width'
  // deleted label can leave this gate green. See `control-names.ts`.
  expect(formatControlNameFailures(await auditControlNames(page)),'form controls named only by placeholder/title in the completed lesson state').toEqual([]);
 });
+
+test('Challenge result and error states pass the production accessibility gate',async({page})=>{
+ test.setTimeout(300_000);
+ for(const width of [1280,390]){
+  await page.setViewportSize({width,height:850});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('./#challenge');
+  const worked=page.locator('#student-worked');if((await worked.getAttribute('open'))===null)await worked.locator('summary').click();await page.locator('#student-load-worked').click();await page.locator('#student-trials').fill('10');await page.locator('#student-run').click();await expect(page.locator('#student-state')).toHaveAttribute('data-state','complete',{timeout:180_000});
+  for(const state of ['complete','error']){
+   if(state==='error'){await page.locator('#student-code').fill('def adversary(oracle) -> int:\n    return 2\n');await page.locator('#student-run').click();await expect(page.locator('#student-state')).toHaveAttribute('data-state','error',{timeout:180_000});}
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+   const findings=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();expect(findings.violations,`axe ${state} at ${width}px`).toEqual([]);
+   expect(formatControlNameFailures(await auditControlNames(page)),`control names ${state} at ${width}px`).toEqual([]);
+  }
+ }
+});
