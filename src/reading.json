@@ -24,6 +24,14 @@
     "note": "Exhibit 2 — Signer selection: The DSA construction distinguishes narrowband selection channels from higher-capacity channels controlled by the signer. Challenge: Shows that a DSA signer can hide information in its free choice of signature. This is the choice that RFC 6979 takes away."
   },
   {
+    "label": "Exhibit 2 — Signer selection",
+    "citation": "Don B. Johnson, Alfred Menezes and Scott A. Vanstone, “The Elliptic Curve Digital Signature Algorithm (ECDSA),” International Journal of Information Security, vol. 1, no. 1, 2001, pp. 36–63.",
+    "doi": "10.1007/s102070100002",
+    "catalogId": "CL29222",
+    "checkedUtc": "2026-12-23",
+    "note": "Exhibit 2 — Signer selection: A journal paper on ECDSA, the signature scheme behind every signature in this lab. Each ECDSA signature uses a secret one-time number k, the nonce; a signer free to choose k can make many valid signatures for one document, and this exhibit’s signer selects among them."
+  },
+  {
     "label": "Exhibit 2 — Signer selection, Exhibit 3 — Ordinary verification and observer, Challenge",
     "citation": "National Institute of Standards and Technology (US), “Digital Signature Standard (DSS),” FIPS 186-5, 2023.",
     "doi": "10.6028/NIST.FIPS.186-5",
@@ -38,5 +46,21 @@
     "catalogId": "CL21398",
     "checkedUtc": "2026-12-12",
     "note": "Exhibit 4 — Boundaries and deterministic comparison: Sections one and three define deterministic nonce generation, explaining why identical key and message inputs repeat this signature. Challenge: Its section 3 makes the nonce k from the key and the message only (the b = 0 signer), and also shows how to add extra random data to k (the b = 1 signer)."
+  },
+  {
+    "label": "Exhibit 2 — Signer selection, Challenge",
+    "citation": "Giuseppe Ateniese, Bernardo Magri and Daniele Venturi, “Subversion-Resilient Signature Schemes,” Proceedings of the 22nd ACM SIGSAC Conference on Computer and Communications Security (CCS ’15), 2015, pp. 364–375.",
+    "doi": "10.1145/2810103.2813635",
+    "catalogId": "CL11912",
+    "checkedUtc": "2026-12-23",
+    "note": "Exhibit 2 — Signer selection: Shows that a broad class of randomized signature schemes is unavoidably insecure against subversion attacks, even if signing uses a single bit of randomness, and makes undetectability the attacker’s goal: even users who know the signing key should not notice. This exhibit’s openly documented one-bit choice among valid signatures shows the room that randomized signing leaves. Challenge: The paper also shows that schemes with unique signatures resist all attacks that meet a basic undetectability requirement. RFC 6979 removes the signer’s free choice of k, but ECDSA signatures are not unique, so equal signatures do not prove that a signer followed it."
+  },
+  {
+    "label": "Exhibit 4 — Boundaries and deterministic comparison",
+    "citation": "Jens-Matthias Bohli and Rainer Steinwandt, “On Subliminal Channels in Deterministic Signature Schemes,” Information Security and Cryptology — ICISC 2004, 2005, pp. 182–194.",
+    "doi": "10.1007/11496618_14",
+    "catalogId": "CL28237",
+    "checkedUtc": "2026-12-23",
+    "note": "Exhibit 4 — Boundaries and deterministic comparison: A paper on subliminal channels in signature schemes that are deterministic, the question this exhibit leaves open: deterministic signing removes this lab’s random-signature choice, not every possible channel."
   }
 ]

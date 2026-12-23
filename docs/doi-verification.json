@@ -1,6 +1,6 @@
 {
   "checkedUtc": "2026-12-12",
-  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citations and the 12 December 2026 Crossref check already recorded in this repository. No new lookup was made when this file was written.",
+  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citations and the 12 December 2026 Crossref check already recorded in this repository. No new lookup was made for those records when this file was written. The records with checkedUtc 2026-12-23 were checked against OpenAlex on that date (see each record’s metadataSource).",
   "records": [
     {
       "doi": "10.1007/978-1-4684-4730-9_5",
@@ -45,6 +45,22 @@
       "checkedUtc": "2026-12-12"
     },
     {
+      "doi": "10.1007/s102070100002",
+      "title": "The Elliptic Curve Digital Signature Algorithm (ECDSA)",
+      "authors": [
+        "Don B. Johnson",
+        "Alfred Menezes",
+        "Scott A. Vanstone"
+      ],
+      "year": 2001,
+      "venue": "International Journal of Information Security",
+      "pages": "36-63",
+      "catalogId": "CL29222",
+      "citation": "Don B. Johnson, Alfred Menezes and Scott A. Vanstone, “The Elliptic Curve Digital Signature Algorithm (ECDSA),” International Journal of Information Security, vol. 1, no. 1, 2001, pp. 36–63.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/s102070100002",
+      "checkedUtc": "2026-12-23"
+    },
+    {
       "doi": "10.6028/NIST.FIPS.186-5",
       "title": "Digital Signature Standard (DSS)",
       "authors": [
@@ -69,6 +85,37 @@
       "citation": "T. Pornin, “Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA),” RFC 6979, 2013.",
       "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
       "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.1145/2810103.2813635",
+      "title": "Subversion-Resilient Signature Schemes",
+      "authors": [
+        "Giuseppe Ateniese",
+        "Bernardo Magri",
+        "Daniele Venturi"
+      ],
+      "year": 2015,
+      "venue": "Proceedings of the 22nd ACM SIGSAC Conference on Computer and Communications Security",
+      "pages": "364-375",
+      "catalogId": "CL11912",
+      "citation": "Giuseppe Ateniese, Bernardo Magri and Daniele Venturi, “Subversion-Resilient Signature Schemes,” Proceedings of the 22nd ACM SIGSAC Conference on Computer and Communications Security (CCS ’15), 2015, pp. 364–375.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/2810103.2813635",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1007/11496618_14",
+      "title": "On Subliminal Channels in Deterministic Signature Schemes",
+      "authors": [
+        "Jens-Matthias Bohli",
+        "Rainer Steinwandt"
+      ],
+      "year": 2005,
+      "venue": "Information Security and Cryptology — ICISC 2004",
+      "pages": "182-194",
+      "catalogId": "CL28237",
+      "citation": "Jens-Matthias Bohli and Rainer Steinwandt, “On Subliminal Channels in Deterministic Signature Schemes,” Information Security and Cryptology — ICISC 2004, 2005, pp. 182–194.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/11496618_14",
+      "checkedUtc": "2026-12-23"
     }
   ]
 }
