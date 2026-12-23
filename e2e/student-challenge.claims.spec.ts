@@ -3,10 +3,16 @@ import { expect, test, type Page } from '@playwright/test';
 const SOLUTION = `MESSAGE = "Fictional document: library board meeting at 14:00"
 
 def adversary(oracle) -> int:
+    # Ask the signer to sign the same message twice.
     first = oracle.sign(MESSAGE)
     second = oracle.sign(MESSAGE)
-    return 0 if equal(first, second) else 1
+    # RFC 6979 makes the nonce from the key and the message only,
+    # so it returns the same 64 bytes twice. Fresh extra entropy
+    # gives a new nonce, and so a different signature, every time.
+    return 0 if first == second else 1
 `;
+// The control: the worked attack with its idea removed. It looks at one signature only.
+const CONTROL = SOLUTION.replace('second = oracle.sign(MESSAGE)', 'second = first');
 
 async function enter(page: Page): Promise<void> {
   await page.goto('./#challenge');
@@ -67,6 +73,13 @@ test.describe('Python Challenge', () => {
     await expect(page.locator('#student-code')).toHaveValue(SOLUTION);
     expect(await runBatch(page, 20)).toBe(20);
     await expect(page.locator('#student-success')).toHaveAttribute('data-value', '1');
+    await expect(page.locator('#student-trial')).toContainText(/You answered ([01])\. This game used b = \1 \((RFC 6979|fresh extra entropy)\)\./);
+    // With one signature the program wins exactly the b = 0 games: Binomial(100, 1/2), and 30 to 70 holds with probability above 0.9999.
+    expect(CONTROL).not.toBe(SOLUTION);
+    await page.locator('#student-code').fill(CONTROL);
+    const controlWins = await runBatch(page, 100);
+    expect(controlWins).toBeGreaterThan(29);
+    expect(controlWins).toBeLessThan(71);
     await page.locator('#student-code').fill('def adversary(oracle) -> int:\n    return 0\n');
     const baselineWins = await runBatch(page, 100);
     expect(baselineWins).toBeGreaterThan(29);
@@ -101,6 +114,10 @@ test.describe('Python Challenge', () => {
     for (const [source, message] of [
       ['def adversary(oracle) -> int:\n    return "0"\n', 'must return the number 0 or 1'],
       ['def adversary(oracle) -> int:\n    oracle.sign("wrong")\n    return 0\n', 'exact public fictional message'],
+      ['def adversary(oracle) -> int:\n    oracle.sign()\n    return 0\n', 'exact public fictional message'],
+      // A third call, caught by the program, still ends the game.
+      [SOLUTION.replace('    return 0 if', '    try:\n        oracle.sign(MESSAGE)\n    except Exception:\n        pass\n    return 0 if'), 'sign may be called at most twice'],
+      ['class Sneaky(int):\n    def __eq__(self, other):\n        return True\n    __hash__ = int.__hash__\n\ndef adversary(oracle) -> int:\n    return Sneaky(2)\n', 'Return exactly the number 0 or 1'],
       ["def adversary(oracle) -> int:\n    raise ValueError('student boom')\n", 'student boom'],
     ] as const) {
       await page.locator('#student-code').fill(source);

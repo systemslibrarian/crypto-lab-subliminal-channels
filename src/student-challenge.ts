@@ -1,23 +1,30 @@
 import { mountStudentWorkspace, type StudentExercise } from 'crypto-lab-hidden-bit/experiments';
-import { CHALLENGE_MESSAGE, createSubliminalChallenge } from './subliminal-challenge.ts';
+import { CHALLENGE_CALL_LIMIT, CHALLENGE_ENTROPY_BYTES, CHALLENGE_MESSAGE, createSubliminalChallenge } from './subliminal-challenge.ts';
 import { withReading } from './reading.ts';
 
 export const STARTER = `MESSAGE = ${JSON.stringify(CHALLENGE_MESSAGE)}
 
 def adversary(oracle) -> int:
-    first = oracle.sign(MESSAGE)
-    second = oracle.sign(MESSAGE)
-    # TODO: guess deterministic signing (0) or randomized signing (1).
-    _ = (first, second)
+    signature = oracle.sign(MESSAGE)  # 64 bytes: r, then s
+    r, s = signature[:32], signature[32:]
+    print("r =", r.hex())
+    print("s =", s.hex())
+    # TODO: decide which signer made the signatures in this game.
+    # You may call oracle.sign(MESSAGE) one more time.
+    # Return 0 for RFC 6979 or 1 for fresh extra entropy.
     return 0
 `;
 
 export const SOLUTION = `MESSAGE = ${JSON.stringify(CHALLENGE_MESSAGE)}
 
 def adversary(oracle) -> int:
+    # Ask the signer to sign the same message twice.
     first = oracle.sign(MESSAGE)
     second = oracle.sign(MESSAGE)
-    return 0 if equal(first, second) else 1
+    # RFC 6979 makes the nonce from the key and the message only,
+    # so it returns the same 64 bytes twice. Fresh extra entropy
+    # gives a new nonce, and so a different signature, every time.
+    return 0 if first == second else 1
 `;
 
 const jsStarter = `async function attack(oracle) {
@@ -30,27 +37,27 @@ const jsStarter = `async function attack(oracle) {
 const exercises: StudentExercise<0 | 1>[] = [{
   id: 'repeat-or-random',
   label: 'Deterministic or randomized signer',
-  description: 'Request two genuine signatures on the same public fictional message and classify the signer mode.',
-  inputHint: 'Every trial samples a fresh P-256 key and fair class. Class zero uses RFC 6979 twice; class one uses independent fresh extra entropy for each signature.',
-  apiHint: 'sign(message) accepts the exact public fictional message at most twice and returns copied 64-byte P1363 signatures. Return 0 for deterministic or 1 for randomized.',
+  description: 'Ask for signatures on the public message. Then decide which of the two signers made them.',
+  inputHint: `Each game makes a new P-256 key and flips a fair coin b. If b = 0, the signer uses RFC 6979. If b = 1, it mixes ${CHALLENGE_ENTROPY_BYTES} new random bytes into the nonce of every signature.`,
+  apiHint: `oracle.sign(MESSAGE) returns one valid signature: a Uint8Array of 64 bytes, r then s. You may call it at most ${CHALLENGE_CALL_LIMIT} times. Return 0 for RFC 6979 or 1 for fresh extra entropy.`,
   metric: {
     kind: 'distinguishing',
-    explanation: 'Success is the fraction of correct mode guesses; signed advantage is twice that rate minus one. One or no signature leaves an exact half baseline under the fair prior.',
+    explanation: 'Success rate: the share of games in which your answer equals b. Signed advantage: 2 × success rate − 1. A program that only guesses wins about half of the games, so its advantage is near 0.',
   },
   card: withReading('challenge', {
-    construction: 'Real P-256/SHA-256 signatures from the lab’s pinned noble implementation, accepted by noble and WebCrypto',
-    game: 'Distinguish two RFC 6979 outputs from two outputs produced with independent fresh extra entropy on the same key and message.',
-    budget: 'At most two sign(message) calls. A different message, a third call, invalid output and post-close calls fail closed.',
-    predict: 'The deterministic pair is exactly equal. The randomized pair differs except for a negligible signature collision, so the known program succeeds with probability one minus that negligible event.',
+    construction: 'Real ECDSA signatures on the curve P-256 with SHA-256, made by the lab’s noble library. Each signature is 64 bytes: r, then s. Before your program gets a signature, noble and the browser’s WebCrypto both check that it is valid.',
+    game: `A new key and a fair coin b in every game. b = 0: the signer uses RFC 6979 (no randomness). b = 1: the signer mixes ${CHALLENGE_ENTROPY_BYTES} fresh random bytes into the nonce of every signature (RFC 6979, section 3.6).`,
+    budget: `At most ${CHALLENGE_CALL_LIMIT} calls of oracle.sign(MESSAGE), always with exactly this message. A third call or another message ends the game as an error.`,
+    predict: 'If the RFC 6979 signer signs the same message twice with the same key, what do you get? And the other signer? Which success rate do you expect?',
   }),
   starter: jsStarter,
-  python: { starter: STARTER, apiHint: 'def adversary(oracle) -> int compares at most two copied signature byte strings and returns exact integer 0 or 1.' },
+  python: { starter: STARTER, apiHint: `def adversary(oracle) -> int: oracle.sign(MESSAGE) returns 64 bytes (r, then s). Call it at most ${CHALLENGE_CALL_LIMIT} times, then return 0 (RFC 6979) or 1 (fresh extra entropy).` },
   worked: {
     source: jsStarter,
     pythonSource: SOLUTION,
-    title: 'Compare the two genuine signature encodings',
-    prediction: 'Success one minus a negligible randomized-signature collision probability; signed advantage correspondingly near one.',
-    explanation: 'RFC 6979 repeats the nonce and signature for identical inputs. Independent extra entropy changes the candidate signature with overwhelming probability without changing ordinary validity.',
+    title: 'Ask twice and compare',
+    prediction: 'Success rate 100% in practice. A b = 1 game is lost only if the two random nonces give the same signature. That chance is about 2^-255, so in practice it never happens.',
+    explanation: 'RFC 6979 makes the nonce k from the private key and the message only (section 3.2). The same key and the same message give the same k, and so the same signature, byte for byte. With fresh extra entropy every signature gets a new k, so the two signatures differ. Both signers make valid signatures, and the verifier cannot see a difference. This is why RFC 6979 takes away the free choice that the signer above used to send a bit: anyone can ask for a second signature and compare. It does not stop other hidden channels, for example in the message, the key, timing or metadata.',
   },
   createGame: () => createSubliminalChallenge(),
 }];
@@ -67,15 +74,15 @@ export function mountSubliminalChallenge(panel: HTMLElement): { dispose(): void 
     level: 'Advanced',
     heading: 'Challenge',
     kicker: 'STUDENT-WRITTEN PYTHON',
-    goal: 'Distinguish deterministic signing from a genuine randomized signer by measuring repeated outputs.',
-    intro: 'A verifier can accept two signatures on the same document even when the signer had a choice among valid outputs. Your program receives at most two real signatures and decides whether the signing path was deterministic or used fresh randomness. The result isolates one signer-choice channel; it does not claim every unequal signature carries a deliberate message.',
-    rules: 'Every trial samples a fair hidden mode and fresh P-256 key. The randomized mode uses independent fresh extra entropy on each call. Both implementations verify every returned signature before it crosses the oracle boundary. Invalid calls, wrong return types, exceptions and timeouts fail closed.',
+    goal: 'Find out whether a signer uses RFC 6979 or fresh randomness, from at most two of its signatures.',
+    intro: 'Above, the signer chose one of many valid signatures for the same document, and so sent an extra bit. RFC 6979 is meant to take that choice away. In each game your program talks to a new signer that works in one of two ways. Both ways make valid signatures, so the verifier accepts all of them. Your program must find out which way this signer works.',
+    rules: `Each game makes a new P-256 key and flips a fair coin b. Your program may call oracle.sign(MESSAGE) at most ${CHALLENGE_CALL_LIMIT} times, always with the same public message, and must return 0 or 1. The key, b and the random bytes stay in the page. A third call, another message, a wrong return value, an error or more than 4 seconds ends the game as an error. An error is never counted as a win or a loss.`,
     worlds: [
-      { label: 'b = 0', title: 'RFC 6979', description: 'Same key and public message produce the same canonical signature twice.' },
-      { label: 'b = 1', title: 'Fresh extra entropy', description: 'The same key and public message produce independently randomized genuine signatures.' },
+      { label: 'b = 0', title: 'RFC 6979', description: 'Every ECDSA signature uses a secret one-time number k, called the nonce. This signer makes k from the private key and the message only. It uses no randomness.' },
+      { label: 'b = 1', title: 'Fresh extra entropy', description: `The signer mixes ${CHALLENGE_ENTROPY_BYTES} new random bytes into the nonce k of every signature, as RFC 6979 section 3.6 allows.` },
     ],
-    runtimeHint: 'The browser signs with the lab’s pinned noble P-256 implementation and cross-checks every output with native WebCrypto. Python runs in a dedicated worker with an external deadline.',
-    traceHint: 'The trace records only the public message and signature lengths. It never stores the hidden mode, signing key or entropy.',
+    runtimeHint: 'The page signs with the lab’s noble P-256 code and checks every signature with WebCrypto. Your Python runs in a separate worker. It never sees the key, b or the random bytes.',
+    traceHint: 'After each game the page shows your answer and the real b. The list of calls shows only the message and the size of each signature, never the key or the random bytes.',
     languages: ['python'],
     defaultTrials: 20,
     maxTrials: 200,

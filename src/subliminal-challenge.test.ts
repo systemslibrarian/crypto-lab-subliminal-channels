@@ -1,9 +1,13 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { p256 } from '@noble/curves/nist.js';
 import { Channel, enc } from './ecdsa/channel.ts';
 import {
+  CHALLENGE_CALL_LIMIT,
+  CHALLENGE_ENTROPY_BYTES,
   CHALLENGE_MESSAGE,
+  CHALLENGE_TEXT,
+  WORLD_NAMES,
   createSubliminalChallenge,
   type Bit,
   type SubliminalChallengeFixture,
@@ -141,9 +145,9 @@ describe('Subliminal Channels Challenge contract', () => {
 
   it('rejects wrong return types, malformed fixtures and post-close calls', async () => {
     const wrong = createSubliminalChallenge(fixture(0));
-    expect(() => wrong.parseResult(true)).toThrow('exactly integer 0 or 1');
+    expect(() => wrong.parseResult(true)).toThrow('exactly the number 0 or 1');
     const two = createSubliminalChallenge(fixture(0));
-    expect(() => two.parseResult(2)).toThrow('exactly integer 0 or 1');
+    expect(() => two.parseResult(2)).toThrow('exactly the number 0 or 1');
     expect(() => createSubliminalChallenge({ ...fixture(0), signatures: [deterministic.slice(1), deterministic] })).toThrow('64-byte');
     expect(() => createSubliminalChallenge({ ...fixture(0), signatures: randomized })).toThrow('must be identical');
     const corrupted = deterministic.slice();
@@ -164,4 +168,105 @@ describe('Subliminal Channels Challenge contract', () => {
     expect(returned).toEqual(deterministic);
     await expect(game.oracles.sign(CHALLENGE_MESSAGE)).rejects.toThrow('already closed');
   });
+
+  it('draws the hidden bit from crypto.getRandomValues and keeps only its low bit', async () => {
+    const real = crypto.getRandomValues.bind(crypto);
+    for (const [sample, bit] of [[0x02, 0], [0x03, 1], [0xfe, 0], [0xff, 1]] as const) {
+      const spy = vi.spyOn(crypto, 'getRandomValues').mockImplementation(<T extends ArrayBufferView | null>(array: T): T => {
+        if (array instanceof Uint8Array && array.length === 1) {
+          array[0] = sample;
+          return array;
+        }
+        return real(array as never) as T;
+      });
+      const game = createSubliminalChallenge();
+      expect(spy.mock.calls.some(([array]) => array instanceof Uint8Array && array.length === 1)).toBe(true);
+      const first = await game.oracles.sign(CHALLENGE_MESSAGE) as Uint8Array;
+      const second = await game.oracles.sign(CHALLENGE_MESSAGE) as Uint8Array;
+      spy.mockRestore();
+      expect(first.every((value, index) => value === second[index])).toBe(bit === 0);
+      const result = await game.finish(bit);
+      expect(result.won).toBe(true);
+      expect(result.distinguishing).toEqual({ bit, guess: bit });
+    }
+  });
+
+  it('gives every game a new signing key', async () => {
+    const real = crypto.getRandomValues.bind(crypto);
+    const spy = vi.spyOn(crypto, 'getRandomValues').mockImplementation(<T extends ArrayBufferView | null>(array: T): T => {
+      if (array instanceof Uint8Array && array.length === 1) {
+        array[0] = 0; // b = 0: RFC 6979 in every game
+        return array;
+      }
+      return real(array as never) as T;
+    });
+    const signatures = new Set<string>();
+    try {
+      for (let index = 0; index < 3; index += 1) {
+        const game = createSubliminalChallenge();
+        const signature = await game.oracles.sign(CHALLENGE_MESSAGE) as Uint8Array;
+        signatures.add(Array.from(signature, (value) => value.toString(16).padStart(2, '0')).join(''));
+        await game.finish(0);
+        game.dispose?.();
+      }
+    } finally {
+      spy.mockRestore();
+    }
+    // RFC 6979 repeats a signature only for the same key, so three different signatures mean three keys.
+    expect(signatures.size).toBe(3);
+  });
+
+  it('states the call limit, entropy size and refusal texts the kit uses', () => {
+    expect(CHALLENGE_CALL_LIMIT).toBe(2);
+    expect(CHALLENGE_ENTROPY_BYTES).toBe(32);
+    const channel = readFileSync('src/ecdsa/channel.ts', 'utf8');
+    expect(channel).toContain(`randomized(msg=this.message):Uint8Array{return p256.sign(enc.encode(msg),this.keys.secretKey,{lowS:true,extraEntropy:crypto.getRandomValues(new Uint8Array(${CHALLENGE_ENTROPY_BYTES}))});}`);
+    const kit = readFileSync('python/labkit/game.py', 'utf8');
+    expect(kit).toContain(`MESSAGE = ${JSON.stringify(CHALLENGE_MESSAGE)}\n`);
+    expect(kit).toContain(`CALL_LIMIT = ${CHALLENGE_CALL_LIMIT}\n`);
+    expect(kit).toContain(`ENTROPY_BYTES = ${CHALLENGE_ENTROPY_BYTES}\n`);
+    expect(kit).toContain(`WORLDS = {0: ${JSON.stringify(WORLD_NAMES[0])}, 1: ${JSON.stringify(WORLD_NAMES[1])}}\n`);
+    expect(kit).toContain(`WRONG_MESSAGE = ${JSON.stringify(CHALLENGE_TEXT.wrongMessage)}\n`);
+    expect(kit).toContain(`TOO_MANY_CALLS = ${JSON.stringify(CHALLENGE_TEXT.tooManyCalls)}\n`);
+    expect(kit).toContain(`NOT_VERIFIED = ${JSON.stringify(CHALLENGE_TEXT.notVerified)}\n`);
+    expect(kit).toContain(`ANSWER = ${JSON.stringify(CHALLENGE_TEXT.answer)}\n`);
+    expect(kit).toContain(`CLOSED = ${JSON.stringify(CHALLENGE_TEXT.closed)}\n`);
+  });
+
+  it('explains every result in plain words and names b', async () => {
+    for (const bit of [0, 1] as const) {
+      for (const guess of [0, 1] as const) {
+        const result = await createSubliminalChallenge(fixture(bit)).finish(guess);
+        expect(result.won).toBe(guess === bit);
+        expect(result.title).toBe(guess === bit ? 'Correct signing mode' : 'Incorrect signing mode');
+        expect(result.detail).toBe(`You answered ${guess}. This game used b = ${bit} (${bit === 0 ? 'RFC 6979' : 'fresh extra entropy'}).`);
+      }
+    }
+    const game = createSubliminalChallenge(fixture(1));
+    await game.oracles.sign(CHALLENGE_MESSAGE);
+    const result = await game.finish(1);
+    expect(result.queries).toEqual([{ method: 'sign', input: 'the public message', output: 'one valid 64-byte signature (r, then s)' }]);
+    expect(result.record).toEqual({ construction: 'P-256/SHA-256 P1363 signatures', message: CHALLENGE_MESSAGE, calls: 1 });
+  });
+
+  it('refuses every wrong argument shape before it signs', async () => {
+    for (const argument of [[], [CHALLENGE_MESSAGE], [CHALLENGE_MESSAGE, CHALLENGE_MESSAGE], new TextEncoder().encode(CHALLENGE_MESSAGE), `${CHALLENGE_MESSAGE} `, CHALLENGE_MESSAGE.toLowerCase(), 0, null]) {
+      let signed = 0;
+      const platform: SubliminalChallengePlatform = {
+        randomBytes: () => Uint8Array.of(0),
+        createSource: () => ({
+          publicKey,
+          deterministic: () => { signed += 1; return deterministic.slice(); },
+          randomized: () => { signed += 1; return randomized[0].slice(); },
+          nobleVerify: () => true,
+          crossVerify: async () => true,
+        }),
+      };
+      const game = createSubliminalChallenge(undefined, platform);
+      await expect(game.oracles.sign(argument as never)).rejects.toThrow(CHALLENGE_TEXT.wrongMessage);
+      expect(signed).toBe(0);
+      expect(() => game.finish(0)).toThrow(CHALLENGE_TEXT.wrongMessage);
+    }
+  });
 });
+

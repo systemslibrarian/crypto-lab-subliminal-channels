@@ -38,6 +38,14 @@ const owners = {
   'invalid answer accepted': 'rejects wrong return types, malformed fixtures and post-close calls',
   'noble implementation accepts tamper': 'same input under RFC 6979 is identical and both verifiers report independently',
   'browser implementation accepts tamper': 'same input under RFC 6979 is identical and both verifiers report independently',
+  'hidden bit from Math.random': 'draws the hidden bit from crypto.getRandomValues and keeps only its low bit',
+  'hidden bit from the high bit': 'draws the hidden bit from crypto.getRandomValues and keeps only its low bit',
+  'one key for every game': 'gives every game a new signing key',
+  'call limit raised': 'states the call limit, entropy size and refusal texts the kit uses',
+  'entropy size differs from the signer': 'states the call limit, entropy size and refusal texts the kit uses',
+  'refusal text differs from the kit': 'states the call limit, entropy size and refusal texts the kit uses',
+  'result names the guessed world': 'explains every result in plain words and names b',
+  'one-item list accepted as the message': 'refuses every wrong argument shape before it signs',
 };
 
 const mutations = [
@@ -51,7 +59,7 @@ const mutations = [
   ['unequal deterministic fixture accepted', [[challenge, "if (fixture.bit === 0 && signatures[0].some((value, index) => value !== signatures[1][index])) {", "if (false && fixture.bit === 0 && signatures[0].some((value, index) => value !== signatures[1][index])) {"]]],
   ['equal randomized fixture accepted', [[challenge, "if (fixture.bit === 1 && signatures[0].every((value, index) => value === signatures[1][index])) {", "if (false && fixture.bit === 1 && signatures[0].every((value, index) => value === signatures[1][index])) {"]]],
   ['wrong message accepted', [[challenge, "if (typeof raw !== 'string' || raw !== CHALLENGE_MESSAGE) {", "if (typeof raw !== 'string' || raw === '') {"]]],
-  ['third call accepted', [[challenge, "if (calls >= 2) return fail(new RangeError('sign may be called at most twice.'));", "if (calls >= 3) return fail(new RangeError('sign may be called at most twice.')); "]]],
+  ['third call accepted', [[challenge, 'if (calls >= CHALLENGE_CALL_LIMIT) return fail(new RangeError(CHALLENGE_TEXT.tooManyCalls));', 'if (calls >= CHALLENGE_CALL_LIMIT + 1) return fail(new RangeError(CHALLENGE_TEXT.tooManyCalls)); ']]],
   ['budget reserved after await', [
     [challenge, '        calls += 1;\n        const signature', '        const signature'],
     [challenge, '        const browser = await source.crossVerify(signature, raw);\n        if (!noble', '        const browser = await source.crossVerify(signature, raw);\n        calls += 1;\n        if (!noble'],
@@ -71,6 +79,14 @@ const mutations = [
   ]],
   ['noble implementation accepts tamper', [[channel, 'nobleVerify(sig:Uint8Array,msg=this.message){return sig.length===64&&p256.verify(sig,enc.encode(msg),this.keys.publicKey);}', 'nobleVerify(sig:Uint8Array,msg=this.message){return sig.length===64;}']]],
   ['browser implementation accepts tamper', [[channel, "return await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pub,new Uint8Array(sig),enc.encode(msg));", 'return true;']]],
+  ['hidden bit from Math.random', [[challenge, 'randomBytes: (length) => crypto.getRandomValues(new Uint8Array(length)),', 'randomBytes: (length) => Uint8Array.from({ length }, () => Math.floor(Math.random() * 256)),']]],
+  ['hidden bit from the high bit', [[challenge, 'return (sample[0]! & 1) as Bit;', 'return (sample[0]! >> 7) as Bit;']]],
+  ['one key for every game', [[challenge, 'createSource: () => new Channel(),', 'createSource: ((shared: Channel) => () => shared)(new Channel()),']]],
+  ['call limit raised', [[challenge, 'export const CHALLENGE_CALL_LIMIT = 2;', 'export const CHALLENGE_CALL_LIMIT = 3;']]],
+  ['entropy size differs from the signer', [[challenge, 'export const CHALLENGE_ENTROPY_BYTES = 32;', 'export const CHALLENGE_ENTROPY_BYTES = 16;']]],
+  ['refusal text differs from the kit', [[challenge, "answer: 'Return exactly the number 0 or 1.',", "answer: 'Return 0 or 1.',"]]],
+  ['result names the guessed world', [[challenge, 'This game used b = ${bit} (${WORLD_NAMES[bit]}).', 'This game used b = ${bit} (${WORLD_NAMES[guess]}).']]],
+  ['one-item list accepted as the message', [[challenge, "if (typeof raw !== 'string' || raw !== CHALLENGE_MESSAGE) {", "if (Array.isArray(raw) && raw.length === 1) raw = raw[0];\n        if (typeof raw !== 'string' || raw !== CHALLENGE_MESSAGE) {"]]],
 ];
 
 const evidence = {

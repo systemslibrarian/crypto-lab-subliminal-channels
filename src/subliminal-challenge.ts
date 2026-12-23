@@ -4,6 +4,19 @@ import { Channel, enc } from './ecdsa/channel.ts';
 
 export type Bit = 0 | 1;
 export const CHALLENGE_MESSAGE = 'Fictional document: library board meeting at 14:00';
+/** sign() may be called at most this many times in one game. */
+export const CHALLENGE_CALL_LIMIT = 2;
+/** Fresh random bytes that the b = 1 signer (Channel.randomized) mixes into every nonce. */
+export const CHALLENGE_ENTROPY_BYTES = 32;
+export const WORLD_NAMES = ['RFC 6979', 'fresh extra entropy'] as const;
+/** The refusal texts; python/labkit/game.py uses the same words. */
+export const CHALLENGE_TEXT = {
+  wrongMessage: 'sign expects the exact public fictional message.',
+  tooManyCalls: 'sign may be called at most twice.',
+  notVerified: 'A Challenge signature failed an independent verifier.',
+  answer: 'Return exactly the number 0 or 1.',
+  closed: 'This game is already closed.',
+} as const;
 
 export interface SubliminalChallengeFixture {
   readonly bit: Bit;
@@ -91,11 +104,11 @@ export function createSubliminalChallenge(
   };
   const checkOpen = (): void => {
     if (failure) throw failure;
-    if (closed) throw new Error('This game is already closed.');
+    if (closed) throw new Error(CHALLENGE_TEXT.closed);
   };
   const parseResult = (raw: unknown): Bit => {
     checkOpen();
-    if (raw !== 0 && raw !== 1) return fail(new TypeError('Return exactly integer 0 or 1.'));
+    if (raw !== 0 && raw !== 1) return fail(new TypeError(CHALLENGE_TEXT.answer));
     return raw;
   };
 
@@ -104,15 +117,15 @@ export function createSubliminalChallenge(
       sign: async (raw: unknown): Promise<WireValue> => {
         checkOpen();
         if (typeof raw !== 'string' || raw !== CHALLENGE_MESSAGE) {
-          return fail(new TypeError('sign expects the exact public fictional message.'));
+          return fail(new TypeError(CHALLENGE_TEXT.wrongMessage));
         }
-        if (calls >= 2) return fail(new RangeError('sign may be called at most twice.'));
+        if (calls >= CHALLENGE_CALL_LIMIT) return fail(new RangeError(CHALLENGE_TEXT.tooManyCalls));
         calls += 1;
         const signature = bit === 0 ? source.deterministic(raw) : source.randomized(raw);
         const noble = source.nobleVerify(signature, raw);
         const browser = await source.crossVerify(signature, raw);
-        if (!noble || !browser) return fail(new Error('A Challenge signature failed an independent verifier.'));
-        transcript.push({ method: 'sign', input: 'the public fictional message', output: 'one copied 64-byte P1363 signature' });
+        if (!noble || !browser) return fail(new Error(CHALLENGE_TEXT.notVerified));
+        transcript.push({ method: 'sign', input: 'the public message', output: 'one valid 64-byte signature (r, then s)' });
         return signature.slice();
       },
     }),
@@ -124,7 +137,7 @@ export function createSubliminalChallenge(
       return {
         won,
         title: won ? 'Correct signing mode' : 'Incorrect signing mode',
-        detail: `Your guess was ${guess}; this trial used class ${bit}.`,
+        detail: `You answered ${guess}. This game used b = ${bit} (${WORLD_NAMES[bit]}).`,
         queries: transcript.map((entry) => ({ ...entry })),
         distinguishing: { bit, guess },
         record: { construction: 'P-256/SHA-256 P1363 signatures', message: CHALLENGE_MESSAGE, calls },

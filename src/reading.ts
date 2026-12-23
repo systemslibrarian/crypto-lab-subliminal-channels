@@ -18,7 +18,7 @@ export const READING_DATA = {
     },
     secureChannel: {
       doi: '10.1007/3-540-39799-x_5',
-      cite: 'Gustavus J. Simmons, “A Secure Subliminal Channel (?),” Advances in Cryptology — CRYPTO ’93, 1994, pp. 33–41',
+      cite: 'Gustavus J. Simmons, “A Secure Subliminal Channel (?),” Advances in Cryptology — CRYPTO ’85, 1986, pp. 33–41',
       short: 'Simmons, “A Secure Subliminal Channel (?)”',
       library: 'CL17081',
       checkedUtc: '2026-12-12',
@@ -62,9 +62,9 @@ export const READING_DATA = {
       { paper: 'secureChannel', why: 'The caveats keep the deterministic comparison scoped to this signer-choice mechanism rather than all possible channels.' },
     ],
     challenge: [
-      { paper: 'rfc6979', why: 'The deterministic procedure supplies the equal-signature world used by the Challenge.' },
-      { paper: 'fips', why: 'The ECDSA algorithms define the valid P-256 signatures returned in both worlds.' },
-      { paper: 'dsaChannel', why: 'The narrowband channel model motivates distinguishing signer-selected randomized outputs from a deterministic signing path.' },
+      { paper: 'rfc6979', why: 'Its section 3 makes the nonce k from the key and the message only (the b = 0 signer), and also shows how to add extra random data to k (the b = 1 signer).' },
+      { paper: 'fips', why: 'The standard that defines ECDSA. Both signers in this game make valid ECDSA signatures by its rules.' },
+      { paper: 'dsaChannel', why: 'Shows that a DSA signer can hide information in its free choice of signature. This is the choice that RFC 6979 takes away.' },
     ],
   },
   labels: {
