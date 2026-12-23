@@ -57,7 +57,7 @@ const exercises: StudentExercise<0 | 1>[] = [{
     pythonSource: SOLUTION,
     title: 'Ask twice and compare',
     prediction: 'Success rate 100% in practice. A b = 1 game is lost only if the two random nonces give the same signature. That chance is about 2^-255, so in practice it never happens.',
-    explanation: 'RFC 6979 makes the nonce k from the private key and the message only (section 3.2). The same key and the same message give the same k, and so the same signature, byte for byte. With fresh extra entropy every signature gets a new k, so the two signatures differ. Both signers make valid signatures, and the verifier cannot see a difference. This is why RFC 6979 takes away the free choice that the signer above used to send a bit: anyone can ask for a second signature and compare. It does not stop other hidden channels, for example in the message, the key, timing or metadata.',
+    explanation: 'RFC 6979 makes the nonce k from the private key and the message only (section 3.2). The same key and the same message give the same k, and so the same signature, byte for byte. With fresh extra entropy every signature gets a new k, so the two signatures differ. Both signers make valid signatures, so an ordinary verifier accepts both. The same test also finds a signer that picks a new signature every time, like the signer above: ask twice for the same message and compare. Equal signatures do not prove that a signer follows RFC 6979, because a signer could also keep one chosen signature and send it again. The test also does not find other hidden channels, for example in the message, the key, timing or metadata.',
   },
   createGame: () => createSubliminalChallenge(),
 }];
@@ -75,7 +75,7 @@ export function mountSubliminalChallenge(panel: HTMLElement): { dispose(): void 
     heading: 'Challenge',
     kicker: 'STUDENT-WRITTEN PYTHON',
     goal: 'Find out whether a signer uses RFC 6979 or fresh randomness, from at most two of its signatures.',
-    intro: 'Above, the signer chose one of many valid signatures for the same document, and so sent an extra bit. RFC 6979 is meant to take that choice away. In each game your program talks to a new signer that works in one of two ways. Both ways make valid signatures, so the verifier accepts all of them. Your program must find out which way this signer works.',
+    intro: 'Above, the signer chose one of many valid signatures for the same document, and so sent an extra bit. A signer that follows RFC 6979 has no such choice. In each game your program talks to a new signer that works in one of two ways. Both ways make valid signatures, so the verifier accepts all of them. Your program must find out which way this signer works.',
     rules: `Each game makes a new P-256 key and flips a fair coin b. Your program may call oracle.sign(MESSAGE) at most ${CHALLENGE_CALL_LIMIT} times, always with the same public message, and must return 0 or 1. The key, b and the random bytes stay in the page. A third call, another message, a wrong return value, an error or more than 4 seconds ends the game as an error. An error is never counted as a win or a loss.`,
     worlds: [
       { label: 'b = 0', title: 'RFC 6979', description: 'Every ECDSA signature uses a secret one-time number k, called the nonce. This signer makes k from the private key and the message only. It uses no randomness.' },
