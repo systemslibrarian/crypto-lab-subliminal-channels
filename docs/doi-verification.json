@@ -1,0 +1,74 @@
+{
+  "checkedUtc": "2026-12-12",
+  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citations and the 12 December 2026 Crossref check already recorded in this repository. No new lookup was made when this file was written.",
+  "records": [
+    {
+      "doi": "10.1007/978-1-4684-4730-9_5",
+      "title": "The Prisoners’ Problem and the Subliminal Channel",
+      "authors": [
+        "Gustavus J. Simmons"
+      ],
+      "year": 1984,
+      "venue": "Advances in Cryptology",
+      "pages": "51-67",
+      "catalogId": "CL29764",
+      "citation": "Gustavus J. Simmons, “The Prisoners’ Problem and the Subliminal Channel,” Advances in Cryptology, 1984, pp. 51–67.",
+      "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.1007/3-540-39799-x_5",
+      "title": "A Secure Subliminal Channel (?)",
+      "authors": [
+        "Gustavus J. Simmons"
+      ],
+      "year": 1986,
+      "venue": "Advances in Cryptology — CRYPTO ’85",
+      "pages": "33-41",
+      "catalogId": "CL17081",
+      "citation": "Gustavus J. Simmons, “A Secure Subliminal Channel (?),” Advances in Cryptology — CRYPTO ’85, 1986, pp. 33–41.",
+      "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.1007/3-540-48285-7_18",
+      "title": "Subliminal Communication is Easy Using the DSA",
+      "authors": [
+        "Gustavus J. Simmons"
+      ],
+      "year": 1994,
+      "venue": "Advances in Cryptology — EUROCRYPT ’93",
+      "pages": "218-232",
+      "catalogId": "CL17417",
+      "citation": "Gustavus J. Simmons, “Subliminal Communication is Easy Using the DSA,” Advances in Cryptology — EUROCRYPT ’93, 1994, pp. 218–232.",
+      "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.6028/NIST.FIPS.186-5",
+      "title": "Digital Signature Standard (DSS)",
+      "authors": [
+        "National Institute of Standards and Technology (US)"
+      ],
+      "year": 2023,
+      "venue": "FIPS 186-5",
+      "catalogId": "CL11487",
+      "citation": "National Institute of Standards and Technology (US), “Digital Signature Standard (DSS),” FIPS 186-5, 2023.",
+      "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.17487/RFC6979",
+      "title": "Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA)",
+      "authors": [
+        "T. Pornin"
+      ],
+      "year": 2013,
+      "venue": "RFC 6979",
+      "catalogId": "CL21398",
+      "citation": "T. Pornin, “Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA),” RFC 6979, 2013.",
+      "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    }
+  ]
+}

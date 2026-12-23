@@ -47,13 +47,9 @@ RFC 6979 (deterministic ECDSA); FIPS 186-5 (digital signatures). Related: [ECDSA
 
 Install with `npm ci`, run `npm test`, `npm run build`, and `npm run test:a11y` before using `npm run dev`. Browser tests serve a freshly rebuilt production artifact. The Challenge pins shared component release `2026.12.10.1`, package commit `b70969fc88ded0ca8c983a9d1874f720072fbbd8`, and Pyodide `314.0.8`; Pyodide is self-hosted and loaded only after Run. The dependency-free `python/` kit plays the same game with fresh keys and its own P-256 code, and the panel downloads it as `subliminal-channels-python-kit.zip`. Do not skip the accessibility or correctness gate.
 
-## Related Demos
-
-RFC 6979 (deterministic ECDSA); FIPS 186-5 (digital signatures). Related: [ECDSA Forge](https://systemslibrarian.github.io/crypto-lab-ecdsa-forge/), [Schnorr Forge](https://systemslibrarian.github.io/crypto-lab-schnorr-forge/).
-
 ## Build & Verify
 
-The suite includes the RFC 6979 P-256/SHA-256 `sample` known-answer vector (including the normalized low-s value), deterministic repeatability, independent WebCrypto verification, chosen-bit encoding, invalid bit rejection, strict 64-byte signature encoding and altered-message rejection. Challenge tests pin the cross-runtime signature fixture, Python-kit behavior, fail-closed oracle contract, result lifecycle, runtime recovery, sharing, source-condition mutations and the Further reading list. The accepted local gate is 26 Vitest checks, 23 native-Python checks, 6 maintenance controls, 13 production-browser checks and 29/29 killed Tier A source mutations. Changing the message, selected bit or synthetic key retires completed evidence, and a superseded signing operation cannot restore it. Playwright verifies the actual browser output and mobile accessibility.
+The suite includes the RFC 6979 P-256/SHA-256 `sample` known-answer vector (including the normalized low-s value), deterministic repeatability, independent WebCrypto verification, chosen-bit encoding, invalid bit rejection, strict 64-byte signature encoding and altered-message rejection. Challenge tests pin the cross-runtime signature fixture, Python-kit behavior, fail-closed oracle contract, result lifecycle, runtime recovery, sharing, source-condition mutations and the Further reading list; the layout tests pin the exhibit strip and the order of the page. The accepted local gate is 28 Vitest checks, 23 native-Python checks, 6 maintenance controls, 13 production-browser checks and 29/29 killed Tier A source mutations. Changing the message, selected bit or synthetic key retires completed evidence, and a superseded signing operation cannot restore it. Playwright verifies the actual browser output and mobile accessibility.
 
 The initial HTML/direct-entry JavaScript/CSS transfer measures 56,953 raw / 21,523 gzip bytes at baseline and 157,978 / 50,548 after the shared panel, an increase of 101,025 raw / 29,025 gzip bytes. The worker runner plus self-hosted Pyodide remains deferred until the first Run and measures 13,437,836 raw / 6,308,422 gzip bytes. The Python-kit ZIP is a separate 53,638-byte download.
 
@@ -61,9 +57,30 @@ CI runs Vitest and Playwright, checks the production build, and refuses deployme
 
 ## Primary Sources
 
-- **Exhibit 1 — channel question:** Gustavus J. Simmons, “The Prisoners’ Problem and the Subliminal Channel,” *Advances in Cryptology*, 1984, pp. 51–67 — [doi:10.1007/978-1-4684-4730-9_5](https://doi.org/10.1007/978-1-4684-4730-9_5). Gustavus J. Simmons, “A Secure Subliminal Channel (?),” *Advances in Cryptology — CRYPTO ’85*, 1986, pp. 33–41 — [doi:10.1007/3-540-39799-x_5](https://doi.org/10.1007/3-540-39799-x_5).
-- **Exhibits 2–3 — signer selection and ordinary verification:** Gustavus J. Simmons, “Subliminal Communication is Easy Using the DSA,” *Advances in Cryptology — EUROCRYPT ’93*, 1994, pp. 218–232 — [doi:10.1007/3-540-48285-7_18](https://doi.org/10.1007/3-540-48285-7_18). National Institute of Standards and Technology (US), *Digital Signature Standard (DSS)*, FIPS 186-5, 2023 — [doi:10.6028/NIST.FIPS.186-5](https://doi.org/10.6028/NIST.FIPS.186-5).
-- **Exhibit 4 and Challenge — deterministic comparison:** T. Pornin, “Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA),” RFC 6979, 2013 — [doi:10.17487/RFC6979](https://doi.org/10.17487/RFC6979).
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Exhibit 1 — Channel question.** Gustavus J. Simmons, “The Prisoners’ Problem and the Subliminal Channel,” Advances in Cryptology, 1984, pp. 51–67. [doi:10.1007/978-1-4684-4730-9_5](https://doi.org/10.1007/978-1-4684-4730-9_5). Exhibit 1 — Channel question: The prisoners-and-warden model introduces a channel carried inside otherwise permitted authenticated communication.
+- **Exhibit 1 — Channel question, Exhibit 4 — Boundaries and deterministic comparison.** Gustavus J. Simmons, “A Secure Subliminal Channel (?),” Advances in Cryptology — CRYPTO ’85, 1986, pp. 33–41. [doi:10.1007/3-540-39799-x_5](https://doi.org/10.1007/3-540-39799-x_5). Exhibit 1 — Channel question: The security caveats explain why a documented symbol channel is not automatically secret or undetectable. Exhibit 4 — Boundaries and deterministic comparison: The caveats keep the deterministic comparison scoped to this signer-choice mechanism rather than all possible channels.
+- **Exhibit 2 — Signer selection, Challenge.** Gustavus J. Simmons, “Subliminal Communication is Easy Using the DSA,” Advances in Cryptology — EUROCRYPT ’93, 1994, pp. 218–232. [doi:10.1007/3-540-48285-7_18](https://doi.org/10.1007/3-540-48285-7_18). Exhibit 2 — Signer selection: The DSA construction distinguishes narrowband selection channels from higher-capacity channels controlled by the signer. Challenge: Shows that a DSA signer can hide information in its free choice of signature. This is the choice that RFC 6979 takes away.
+- **Exhibit 2 — Signer selection, Exhibit 3 — Ordinary verification and observer, Challenge.** National Institute of Standards and Technology (US), “Digital Signature Standard (DSS),” FIPS 186-5, 2023. [doi:10.6028/NIST.FIPS.186-5](https://doi.org/10.6028/NIST.FIPS.186-5). Exhibit 2 — Signer selection: The ECDSA per-message secret, signing and verification procedures define the genuine signatures selected by this exhibit. Exhibit 3 — Ordinary verification and observer: The verification procedure checks signature validity for the message and public key, not the signer’s reason for selecting one valid encoding. Challenge: The standard that defines ECDSA. Both signers in this game make valid ECDSA signatures by its rules.
+- **Exhibit 4 — Boundaries and deterministic comparison, Challenge.** T. Pornin, “Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA),” RFC 6979, 2013. [doi:10.17487/RFC6979](https://doi.org/10.17487/RFC6979). Exhibit 4 — Boundaries and deterministic comparison: Sections one and three define deterministic nonce generation, explaining why identical key and message inputs repeat this signature. Challenge: Its section 3 makes the nonce k from the key and the message only (the b = 0 signer), and also shows how to add extra random data to k (the b = 1 signer).
+
+<!-- END GENERATED FURTHER READING -->
+
+The list lives in `src/reading.json` and is written here and into the page by `npm run reading:write`; `docs/doi-verification.json` holds one bibliographic record per DOI.
+
+## Related Demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [ECDSA Forge](https://systemslibrarian.github.io/crypto-lab-ecdsa-forge/)
+- [Schnorr Forge](https://systemslibrarian.github.io/crypto-lab-schnorr-forge/)
+- [Covert Channel Studio](https://systemslibrarian.github.io/crypto-lab-covert-channel-studio/)
+- [Commit Gate](https://systemslibrarian.github.io/crypto-lab-commit-gate/)
+
+<!-- END GENERATED RELATED DEMOS -->
 
 ---
 

@@ -7,5 +7,52 @@
 </head><body>
 <a class="skip-link" href="#app">Skip to main content</a>
 <header class="cl-topbar" role="banner"><nav aria-label="Main navigation"><a class="brand" href="https://crypto-lab.systemslibrarian.dev/">CRYPTO LAB</a><span class="bar-right"><a href="https://github.com/systemslibrarian/crypto-lab-subliminal-channels">Source</a> <a href="https://crypto-lab.systemslibrarian.dev/">All labs</a></span></nav></header>
-<main id="app"><header class="cl-hero"><div class="cl-hero-main"><h1 class="cl-hero-title">Subliminal Channels</h1><p class="cl-hero-sub">ECDSA P-256 · RFC 6979</p><p class="cl-hero-desc">Sign the same document in different valid ways and read the additional symbol carried in a signature.</p></div><aside class="cl-hero-why" aria-label="Why it matters"><span class="cl-hero-why-label">WHY IT MATTERS</span><p class="cl-hero-why-text" id="why">A normal ECDSA verifier checks mathematical validity, not whether a signer chose one valid signature from many to encode an extra bit. Deterministic signing closes this particular choice channel, not every covert channel.</p></aside></header><aside class="challenge-callout"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></aside><section class="workbench" id="workbench" aria-live="off"><p role="status" aria-live="polite">Preparing the lab…</p></section></main><section id="lecture-reading" class="lecture-reading" aria-labelledby="lecture-reading-title"></section><footer class="scripture-footer"><p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p></footer>
+<!-- The content column: the hero, the strip, the exhibits and the end of the page share its edges. -->
+<div class="page-column">
+<main id="app"><header class="cl-hero"><div class="cl-hero-main"><h1 class="cl-hero-title">Subliminal Channels</h1><p class="cl-hero-sub">ECDSA P-256 · RFC 6979</p><p class="cl-hero-desc">Sign the same document in different valid ways and read the additional symbol carried in a signature.</p></div><aside class="cl-hero-why" aria-label="Why it matters"><span class="cl-hero-why-label">WHY IT MATTERS</span><p class="cl-hero-why-text" id="why">A normal ECDSA verifier checks mathematical validity, not whether a signer chose one valid signature from many to encode an extra bit. Deterministic signing closes this particular choice channel, not every covert channel.</p></aside></header><aside class="challenge-callout"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></aside>
+<nav class="exhibit-strip" aria-label="Exhibits">
+  <ol role="list">
+    <li><a class="exhibit-strip-item" href="#exhibit-1"><span class="exhibit-strip-num" aria-hidden="true">01</span> Can the same signed document communicate an extra bit?</a></li>
+    <li><a class="exhibit-strip-item" href="#exhibit-2"><span class="exhibit-strip-num" aria-hidden="true">02</span> The signer</a></li>
+    <li><a class="exhibit-strip-item" href="#exhibit-3"><span class="exhibit-strip-num" aria-hidden="true">03</span> Ordinary verifier + bit observer</a></li>
+    <li><a class="exhibit-strip-item" href="#exhibit-4"><span class="exhibit-strip-num" aria-hidden="true">04</span> What the verifier does not check</a></li>
+    <li><a class="exhibit-strip-item" href="#challenge"><span class="exhibit-strip-num" aria-hidden="true">05</span> Challenge</a></li>
+  </ol>
+</nav>
+<section class="workbench" id="workbench" aria-live="off"><p role="status" aria-live="polite">Preparing the lab…</p></section></main>
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Exhibit 1 — Channel question.</strong> Gustavus J. Simmons, “The Prisoners’ Problem and the Subliminal Channel,” Advances in Cryptology, 1984, pp. 51–67. <a href="https://doi.org/10.1007/978-1-4684-4730-9_5" target="_blank" rel="noopener noreferrer">doi:10.1007/978-1-4684-4730-9_5</a>. Exhibit 1 — Channel question: The prisoners-and-warden model introduces a channel carried inside otherwise permitted authenticated communication.</li>
+      <li><strong>Exhibit 1 — Channel question, Exhibit 4 — Boundaries and deterministic comparison.</strong> Gustavus J. Simmons, “A Secure Subliminal Channel (?),” Advances in Cryptology — CRYPTO ’85, 1986, pp. 33–41. <a href="https://doi.org/10.1007/3-540-39799-x_5" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-39799-x_5</a>. Exhibit 1 — Channel question: The security caveats explain why a documented symbol channel is not automatically secret or undetectable. Exhibit 4 — Boundaries and deterministic comparison: The caveats keep the deterministic comparison scoped to this signer-choice mechanism rather than all possible channels.</li>
+      <li><strong>Exhibit 2 — Signer selection, Challenge.</strong> Gustavus J. Simmons, “Subliminal Communication is Easy Using the DSA,” Advances in Cryptology — EUROCRYPT ’93, 1994, pp. 218–232. <a href="https://doi.org/10.1007/3-540-48285-7_18" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-48285-7_18</a>. Exhibit 2 — Signer selection: The DSA construction distinguishes narrowband selection channels from higher-capacity channels controlled by the signer. Challenge: Shows that a DSA signer can hide information in its free choice of signature. This is the choice that RFC 6979 takes away.</li>
+      <li><strong>Exhibit 2 — Signer selection, Exhibit 3 — Ordinary verification and observer, Challenge.</strong> National Institute of Standards and Technology (US), “Digital Signature Standard (DSS),” FIPS 186-5, 2023. <a href="https://doi.org/10.6028/NIST.FIPS.186-5" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.186-5</a>. Exhibit 2 — Signer selection: The ECDSA per-message secret, signing and verification procedures define the genuine signatures selected by this exhibit. Exhibit 3 — Ordinary verification and observer: The verification procedure checks signature validity for the message and public key, not the signer’s reason for selecting one valid encoding. Challenge: The standard that defines ECDSA. Both signers in this game make valid ECDSA signatures by its rules.</li>
+      <li><strong>Exhibit 4 — Boundaries and deterministic comparison, Challenge.</strong> T. Pornin, “Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA),” RFC 6979, 2013. <a href="https://doi.org/10.17487/RFC6979" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC6979</a>. Exhibit 4 — Boundaries and deterministic comparison: Sections one and three define deterministic nonce generation, explaining why identical key and message inputs repeat this signature. Challenge: Its section 3 makes the nonce k from the key and the message only (the b = 0 signer), and also shows how to add extra random data to k (the b = 1 signer).</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-ecdsa-forge/">ECDSA Forge</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-schnorr-forge/">Schnorr Forge</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-covert-channel-studio/">Covert Channel Studio</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-commit-gate/">Commit Gate</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
+
+<footer class="scripture-footer">
+  <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
+</footer>
+</div>
 <script type="module" src="./src/main.ts"></script></body></html>

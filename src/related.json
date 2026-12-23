@@ -1,0 +1,6 @@
+[
+  { "id": "ecdsa-forge", "title": "ECDSA Forge" },
+  { "id": "schnorr-forge", "title": "Schnorr Forge" },
+  { "id": "covert-channel-studio", "title": "Covert Channel Studio" },
+  { "id": "commit-gate", "title": "Commit Gate" }
+]
